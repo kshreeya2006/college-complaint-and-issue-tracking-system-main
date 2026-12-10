@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Department dashboard | College Support</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link th:href="@{/css/app.css}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar bg-white border-bottom">
+	<div class="container">
+		<a class="navbar-brand fw-semibold" th:href="@{/department/dashboard}">College Support</a>
+		<form th:action="@{/logout}" method="post">
+			<button class="btn btn-outline-secondary btn-sm" type="submit">Sign out</button>
+		</form>
+	</div>
+</nav>
+<main class="container page-container">
+	<p class="eyebrow">DEPARTMENT STAFF</p>
+	<h1 class="h2">Department dashboard</h1>
+	<p class="text-secondary">Department work will appear here.</p>
+</main>
+</body>
+</html>

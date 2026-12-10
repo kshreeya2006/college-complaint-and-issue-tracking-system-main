@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Admin dashboard | CampusCare</title>
+	<script th:src="@{/js/theme-toggle.js}"></script>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link th:href="@{/css/app.css}" rel="stylesheet">
+</head>
+<body class="app-page">
+<nav class="app-navbar">
+	<div class="container navbar-inner">
+		<a class="app-brand" th:href="@{/admin/dashboard}">
+			<span class="brand-mark" aria-hidden="true">C</span>
+			<span>CampusCare</span>
+		</a>
+		<div class="navbar-actions">
+			<button class="theme-toggle" data-theme-toggle type="button" aria-label="Switch to dark mode"
+					aria-pressed="false">
+				<svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"
+						  stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+				</svg>
+				<svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/>
+					<path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+						  stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+				</svg>
+				<span data-theme-toggle-label>Dark mode</span>
+			</button>
+			<form th:action="@{/logout}" method="post">
+				<button class="app-signout" type="submit">Sign out</button>
+			</form>
+		</div>
+	</div>
+</nav>
+<main class="container page-container dashboard-container">
+	<section class="dashboard-hero admin-hero">
+		<div class="hero-copy">
+			<p class="hero-eyebrow"><span class="hero-eyebrow-dot"></span> ADMINISTRATION</p>
+			<h1>Complaint overview</h1>
+			<p>Review reported issues and monitor their progress across campus.</p>
+		</div>
+		<a class="dashboard-cta" th:href="@{/admin/complaints}">
+			<span>View all complaints</span>
+			<svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+				<path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" stroke="currentColor"
+					  stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+			</svg>
+		</a>
+		<div class="hero-decoration" aria-hidden="true"></div>
+	</section>
+
+	<section class="row g-3 summary-grid" aria-label="Complaint summary">
+		<div class="col-sm-6 col-lg-3">
+			<article class="summary-card">
+				<div class="summary-card-top">
+					<span class="summary-icon summary-icon-blue" aria-hidden="true">
+						<svg viewBox="0 0 24 24" fill="none">
+							<path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z"
+								  stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+							<path d="M14 4v4h4M9 12h6m-6 4h6" stroke="currentColor" stroke-width="1.7"
+								  stroke-linecap="round" stroke-linejoin="round"/>
+						</svg>
+					</span>
+					<span class="summary-card-label">All time</span>
+				</div>
+				<p class="summary-label">Total complaints</p>
+				<p class="summary-value" th:text="${totalComplaints}">0</p>
+			</article>
+		</div>
+		<div class="col-sm-6 col-lg-3">
+			<article class="summary-card">
+				<div class="summary-card-top">
+					<span class="summary-icon summary-icon-violet" aria-hidden="true">
+						<svg viewBox="0 0 24 24" fill="none">
+							<path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z"
+								  stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+							<path d="M14 4v4h4M9 13h6" stroke="currentColor" stroke-width="1.7"
+								  stroke-linecap="round" stroke-linejoin="round"/>
+						</svg>
+					</span>
+					<span class="summary-card-label">New reports</span>
+				</div>
+				<p class="summary-label">Submitted</p>
+				<p class="summary-value" th:text="${submittedComplaints}">0</p>
+			</article>
+		</div>
+		<div class="col-sm-6 col-lg-3">
+			<article class="summary-card">
+				<div class="summary-card-top">
+					<span class="summary-icon summary-icon-amber" aria-hidden="true">
+						<svg viewBox="0 0 24 24" fill="none">
+							<circle cx="12" cy="12" r="8.25" stroke="currentColor" stroke-width="1.7"/>
+							<path d="M12 7.5v5l3 1.75" stroke="currentColor" stroke-width="1.7"
+								  stroke-linecap="round" stroke-linejoin="round"/>
+						</svg>
+					</span>
+					<span class="summary-card-label">Being handled</span>
+				</div>
+				<p class="summary-label">In progress</p>
+				<p class="summary-value" th:text="${inProgressComplaints}">0</p>
+			</article>
+		</div>
+		<div class="col-sm-6 col-lg-3">
+			<article class="summary-card">
+				<div class="summary-card-top">
+					<span class="summary-icon summary-icon-green" aria-hidden="true">
+						<svg viewBox="0 0 24 24" fill="none">
+							<path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="1.9"
+								  stroke-linecap="round" stroke-linejoin="round"/>
+							<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
+						</svg>
+					</span>
+					<span class="summary-card-label">Completed</span>
+				</div>
+				<p class="summary-label">Resolved</p>
+				<p class="summary-value" th:text="${resolvedComplaints}">0</p>
+			</article>
+		</div>
+	</section>
+
+	<section class="dashboard-panel admin-overview-panel">
+		<div class="panel-heading">
+			<div>
+				<h2>Manage campus complaints</h2>
+				<p>Open the complaint queue to review details, classifier suggestions, and status history.</p>
+			</div>
+			<a class="panel-action" th:href="@{/admin/complaints}">
+				Go to complaint queue
+				<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+					<path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" stroke="currentColor"
+						  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+				</svg>
+			</a>
+		</div>
+	</section>
+</main>
+</body>
+</html>

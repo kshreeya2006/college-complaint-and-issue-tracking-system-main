@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Review complaint | College Support</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link th:href="@{/css/app.css}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar bg-white border-bottom">
+	<div class="container">
+		<a class="navbar-brand fw-semibold" th:href="@{/admin/dashboard}">College Support</a>
+		<form th:action="@{/logout}" method="post">
+			<button class="btn btn-outline-secondary btn-sm" type="submit">Sign out</button>
+		</form>
+	</div>
+</nav>
+<main class="container page-container">
+	<a class="text-decoration-none" th:href="@{/admin/complaints}">&larr; Back to all complaints</a>
+	<div class="alert alert-success mt-3" role="status" th:if="${statusMessage}"
+		 th:text="${statusMessage}"></div>
+	<div class="alert alert-success mt-3" role="status" th:if="${suggestionMessage}"
+		 th:text="${suggestionMessage}"></div>
+	<div class="row g-4 mt-1">
+		<div class="col-lg-7">
+			<section class="card border-0 shadow-sm">
+				<div class="card-body p-4">
+					<div class="d-flex flex-wrap justify-content-between gap-3">
+						<div>
+							<p class="eyebrow" th:text="|COMPLAINT #${complaint.id}|">COMPLAINT</p>
+							<h1 class="h2" th:text="${complaint.title}">Complaint title</h1>
+						</div>
+						<span class="badge text-bg-secondary align-self-start" th:text="${complaint.status}"></span>
+					</div>
+					<dl class="row mt-4 mb-0">
+						<dt class="col-sm-4">Category</dt>
+						<dd class="col-sm-8" th:text="${complaint.finalCategory}"></dd>
+						<dt class="col-sm-4">Submitted</dt>
+						<dd class="col-sm-8" th:text="${complaint.createdAt}"></dd>
+						<dt class="col-sm-4">Description</dt>
+						<dd class="col-sm-8 text-break" style="white-space: pre-wrap"
+							th:text="${complaint.description}"></dd>
+					</dl>
+				</div>
+			</section>
+
+			<section class="card border-0 shadow-sm mt-4">
+				<div class="card-body">
+					<h2 class="h5 mb-3">Status history</h2>
+					<div class="table-responsive">
+						<table class="table align-middle mb-0">
+							<thead><tr>
+								<th scope="col">Changed</th>
+								<th scope="col">Previous</th>
+								<th scope="col">New status</th>
+								<th scope="col">Remarks</th>
+							</tr></thead>
+							<tbody>
+							<tr th:each="entry : ${history}">
+								<td th:text="${entry.changedAt}"></td>
+								<td th:text="${entry.previousStatus != null ? entry.previousStatus : '—'}"></td>
+								<td th:text="${entry.newStatus}"></td>
+								<td th:text="${entry.remarks != null and !entry.remarks.isBlank() ? entry.remarks : '—'}"></td>
+							</tr>
+							<tr th:if="${#lists.isEmpty(history)}">
+								<td colspan="4" class="text-center text-secondary py-3">No status history is available.</td>
+							</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</section>
+		</div>
+
+		<div class="col-lg-5">
+			<section class="card border-0 shadow-sm mb-4">
+				<div class="card-body p-4">
+					<h2 class="h5">Classifier suggestions</h2>
+					<form th:action="@{/admin/complaints/{id}/suggestions(id=${complaint.id})}"
+						  th:object="${suggestionUpdateForm}" method="post" novalidate>
+						<div class="mb-3">
+							<label class="form-label" for="suggestedCategory">Suggested category</label>
+							<select class="form-select" th:field="*{category}" id="suggestedCategory" required
+									th:classappend="${#fields.hasErrors('category')} ? 'is-invalid'">
+								<option value="">Select a category</option>
+								<option th:each="category : ${categories}" th:value="${category}"
+										th:text="${category}"></option>
+							</select>
+							<div class="invalid-feedback" th:if="${#fields.hasErrors('category')}"
+								 th:errors="*{category}"></div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="suggestedUrgency">Suggested urgency</label>
+							<select class="form-select" th:field="*{urgency}" id="suggestedUrgency" required
+									th:classappend="${#fields.hasErrors('urgency')} ? 'is-invalid'">
+								<option value="">Select urgency</option>
+								<option th:each="urgency : ${urgencyLevels}" th:value="${urgency}"
+										th:text="${urgency}"></option>
+							</select>
+							<div class="invalid-feedback" th:if="${#fields.hasErrors('urgency')}"
+								 th:errors="*{urgency}"></div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="suggestedDepartment">Suggested department</label>
+							<select class="form-select" th:field="*{departmentId}" id="suggestedDepartment" required
+									th:classappend="${#fields.hasErrors('departmentId')} ? 'is-invalid'">
+								<option value="">Select a department</option>
+								<option th:each="department : ${departments}" th:value="${department.id}"
+										th:text="${department.departmentName}"></option>
+							</select>
+							<div class="invalid-feedback" th:if="${#fields.hasErrors('departmentId')}"
+								 th:errors="*{departmentId}"></div>
+						</div>
+						<button class="btn btn-outline-primary" type="submit">Save suggestions</button>
+					</form>
+				</div>
+			</section>
+
+			<section class="card border-0 shadow-sm">
+				<div class="card-body p-4">
+					<h2 class="h5">Update status</h2>
+					<p class="text-secondary">A history entry is recorded when the status changes.</p>
+					<form th:action="@{/admin/complaints/{id}/status(id=${complaint.id})}"
+						  th:object="${statusUpdateForm}" method="post" novalidate>
+						<div class="mb-3">
+							<label class="form-label" for="status">Status</label>
+							<select class="form-select" th:field="*{status}" id="status" required
+									th:classappend="${#fields.hasErrors('status')} ? 'is-invalid'">
+								<option th:each="statusOption : ${statuses}" th:value="${statusOption}"
+										th:text="${statusOption}"></option>
+							</select>
+							<div class="invalid-feedback" th:if="${#fields.hasErrors('status')}"
+								 th:errors="*{status}"></div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="remarks">Remarks (optional)</label>
+							<textarea class="form-control" th:field="*{remarks}" id="remarks" rows="4"
+									  maxlength="2000"
+									  th:classappend="${#fields.hasErrors('remarks')} ? 'is-invalid'"></textarea>
+							<div class="invalid-feedback" th:if="${#fields.hasErrors('remarks')}"
+								 th:errors="*{remarks}"></div>
+						</div>
+						<button class="btn btn-primary" type="submit">Save status</button>
+					</form>
+				</div>
+			</section>
+		</div>
+	</div>
+</main>
+</body>
+</html>
