@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<button th:fragment="themeToggle" class="theme-toggle" data-theme-toggle type="button"
+		aria-label="Switch to dark mode" aria-pressed="false">
+	<svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+		<path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"
+			  stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+	</svg>
+	<svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+		<circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/>
+		<path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+			  stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+	</svg>
+	<span data-theme-toggle-label>Dark mode</span>
+</button>
+
+<div th:fragment="studentNavigation" class="sidebar-layout">
+	<button class="sidebar-mobile-toggle" type="button" data-sidebar-open
+			aria-controls="app-sidebar" aria-expanded="false" aria-label="Open navigation">
+		<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+			<path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8"
+				  stroke-linecap="round"/>
+		</svg>
+	</button>
+	<button class="sidebar-backdrop" type="button" data-sidebar-backdrop aria-label="Close navigation" hidden></button>
+	<aside class="app-sidebar" id="app-sidebar" aria-label="Student sidebar">
+		<div class="sidebar-brand-row">
+			<a class="app-brand" th:href="@{/student/dashboard}" aria-label="CampusCare home">
+				<span class="brand-mark" aria-hidden="true">C</span>
+				<span class="sidebar-label">CampusCare</span>
+			</a>
+			<button class="sidebar-collapse-toggle" type="button" data-sidebar-collapse
+					aria-controls="app-sidebar" aria-expanded="true" aria-label="Collapse sidebar"
+					title="Collapse sidebar">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="m14.5 5-7 7 7 7" stroke="currentColor" stroke-width="1.8"
+						  stroke-linecap="round" stroke-linejoin="round"/>
+				</svg>
+			</button>
+			<button class="sidebar-close-toggle" type="button" data-sidebar-close aria-label="Close navigation">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8"
+						  stroke-linecap="round"/>
+				</svg>
+			</button>
+		</div>
+		<nav class="sidebar-nav" aria-label="Student navigation">
+			<a class="sidebar-link" th:href="@{/student/dashboard}" aria-label="Dashboard"
+			   th:classappend="${requestPath == '/student/dashboard'} ? ' is-active' : ''"
+			   th:attr="aria-current=${requestPath == '/student/dashboard' ? 'page' : null}"
+			   data-student-dashboard-link>
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="m3.5 10 8.5-7 8.5 7v10.5h-6v-6h-5v6h-6V10Z"
+						  stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+				</svg>
+				<span class="sidebar-label">Dashboard</span>
+			</a>
+			<a class="sidebar-link" th:href="@{/student/complaints/new}" aria-label="Submit complaint"
+			   th:classappend="${requestPath == '/student/complaints/new'} ? ' is-active' : ''"
+			   th:attr="aria-current=${requestPath == '/student/complaints/new' ? 'page' : null}">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+					<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
+				</svg>
+				<span class="sidebar-label">Submit complaint</span>
+			</a>
+			<a class="sidebar-link" th:href="@{/student/dashboard#student-complaints}" aria-label="My complaints"
+			   th:classappend="${requestPath.startsWith('/student/complaints/') and requestPath != '/student/complaints/new'} ? ' is-active' : ''"
+			   th:attr="aria-current=${requestPath.startsWith('/student/complaints/') and requestPath != '/student/complaints/new' ? 'page' : null}"
+			   data-student-complaints-link>
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="M7 4.5h10M7 8.5h10M7 12.5h6M5 2.5h14a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2Z"
+						  stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+				</svg>
+				<span class="sidebar-label">My complaints</span>
+			</a>
+			<a class="sidebar-link" th:href="@{/profile}" aria-label="My profile"
+			   th:classappend="${requestPath == '/profile'} ? ' is-active' : ''"
+			   th:attr="aria-current=${requestPath == '/profile' ? 'page' : null}">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7"/>
+					<path d="M4.5 20c.7-3.7 3.2-5.5 7.5-5.5s6.8 1.8 7.5 5.5"
+						  stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+				</svg>
+				<span class="sidebar-label">My profile</span>
+			</a>
+		</nav>
+		<div class="sidebar-footer">
+			<div class="sidebar-profile" th:if="${sidebarProfile != null}">
+				<span class="sidebar-avatar" role="img"
+					  th:attr="aria-label=|${sidebarProfile.displayName}, ${sidebarProfile.roleLabel}|"
+					  th:text="${sidebarProfile.initials}">CC</span>
+				<div class="sidebar-profile-copy">
+					<strong class="sidebar-label" th:text="${sidebarProfile.displayName}">Account name</strong>
+					<span class="sidebar-label" th:text="${sidebarProfile.roleLabel}">Student</span>
+					<a class="sidebar-label" th:href="@{/profile}" aria-label="View profile"
+					   th:text="${sidebarProfile.profileComplete ? 'View profile' : 'Complete profile'}">View profile</a>
+				</div>
+			</div>
+			<div class="sidebar-utility-row">
+				<button th:replace="~{fragments :: themeToggle}"></button>
+				<form th:action="@{/logout}" method="post">
+					<button class="sidebar-logout" type="submit" aria-label="Sign out">
+						<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+							<path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10M14 16l4-4-4-4m4 4H9"
+								  stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+								  stroke-linejoin="round"/>
+						</svg>
+						<span class="sidebar-label">Logout</span>
+					</button>
+				</form>
+			</div>
+		</div>
+	</aside>
+	<script th:src="@{/js/sidebar.js}" defer></script>
+</div>
+
+<div th:fragment="adminNavigation" class="sidebar-layout">
+	<button class="sidebar-mobile-toggle" type="button" data-sidebar-open
+			aria-controls="app-sidebar" aria-expanded="false" aria-label="Open navigation">
+		<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+			<path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8"
+				  stroke-linecap="round"/>
+		</svg>
+	</button>
+	<button class="sidebar-backdrop" type="button" data-sidebar-backdrop aria-label="Close navigation" hidden></button>
+	<aside class="app-sidebar" id="app-sidebar" aria-label="Admin sidebar">
+		<div class="sidebar-brand-row">
+			<a class="app-brand" th:href="@{/admin/dashboard}" aria-label="CampusCare home">
+				<span class="brand-mark" aria-hidden="true">C</span>
+				<span class="sidebar-label">CampusCare</span>
+			</a>
+			<button class="sidebar-collapse-toggle" type="button" data-sidebar-collapse
+					aria-controls="app-sidebar" aria-expanded="true" aria-label="Collapse sidebar"
+					title="Collapse sidebar">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="m14.5 5-7 7 7 7" stroke="currentColor" stroke-width="1.8"
+						  stroke-linecap="round" stroke-linejoin="round"/>
+				</svg>
+			</button>
+			<button class="sidebar-close-toggle" type="button" data-sidebar-close aria-label="Close navigation">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8"
+						  stroke-linecap="round"/>
+				</svg>
+			</button>
+		</div>
+		<nav class="sidebar-nav" aria-label="Admin navigation">
+			<a class="sidebar-link" th:href="@{/admin/dashboard}" aria-label="Dashboard"
+			   th:classappend="${requestPath == '/admin/dashboard'} ? ' is-active' : ''"
+			   th:attr="aria-current=${requestPath == '/admin/dashboard' ? 'page' : null}">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="m3.5 10 8.5-7 8.5 7v10.5h-6v-6h-5v6h-6V10Z"
+						  stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+				</svg>
+				<span class="sidebar-label">Dashboard</span>
+			</a>
+			<a class="sidebar-link" th:href="@{/admin/complaints}" aria-label="Complaint queue"
+			   th:classappend="${requestPath.startsWith('/admin/complaints')} ? ' is-active' : ''"
+			   th:attr="aria-current=${requestPath.startsWith('/admin/complaints') ? 'page' : null}">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="M7 4.5h10M7 8.5h10M7 12.5h6M5 2.5h14a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2Z"
+						  stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+				</svg>
+				<span class="sidebar-label">Complaint queue</span>
+			</a>
+			<a class="sidebar-link" th:href="@{/admin/analytics}" aria-label="Analytics"
+			   th:classappend="${requestPath == '/admin/analytics'} ? ' is-active' : ''"
+			   th:attr="aria-current=${requestPath == '/admin/analytics' ? 'page' : null}">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="M4 19.5V12m5.3 7.5V5m5.4 14.5v-9m5.3 9V8"
+						  stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+				</svg>
+				<span class="sidebar-label">Analytics</span>
+			</a>
+			<a class="sidebar-link" th:href="@{/profile}" aria-label="My profile"
+			   th:classappend="${requestPath == '/profile'} ? ' is-active' : ''"
+			   th:attr="aria-current=${requestPath == '/profile' ? 'page' : null}">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7"/>
+					<path d="M4.5 20c.7-3.7 3.2-5.5 7.5-5.5s6.8 1.8 7.5 5.5"
+						  stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+				</svg>
+				<span class="sidebar-label">My profile</span>
+			</a>
+		</nav>
+		<div class="sidebar-footer">
+			<div class="sidebar-profile" th:if="${sidebarProfile != null}">
+				<span class="sidebar-avatar" role="img"
+					  th:attr="aria-label=|${sidebarProfile.displayName}, ${sidebarProfile.roleLabel}|"
+					  th:text="${sidebarProfile.initials}">CC</span>
+				<div class="sidebar-profile-copy">
+					<strong class="sidebar-label" th:text="${sidebarProfile.displayName}">Account name</strong>
+					<span class="sidebar-label" th:text="${sidebarProfile.roleLabel}">Administrator</span>
+					<a class="sidebar-label" th:href="@{/profile}" aria-label="View profile">View profile</a>
+				</div>
+			</div>
+			<div class="sidebar-utility-row">
+				<button th:replace="~{fragments :: themeToggle}"></button>
+				<form th:action="@{/logout}" method="post">
+					<button class="sidebar-logout" type="submit" aria-label="Sign out">
+						<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+							<path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10M14 16l4-4-4-4m4 4H9"
+								  stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+								  stroke-linejoin="round"/>
+						</svg>
+						<span class="sidebar-label">Logout</span>
+					</button>
+				</form>
+			</div>
+		</div>
+	</aside>
+	<script th:src="@{/js/sidebar.js}" defer></script>
+</div>
+
+<div th:fragment="departmentNavigation" class="sidebar-layout">
+	<button class="sidebar-mobile-toggle" type="button" data-sidebar-open
+			aria-controls="app-sidebar" aria-expanded="false" aria-label="Open navigation">
+		<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+			<path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8"
+				  stroke-linecap="round"/>
+		</svg>
+	</button>
+	<button class="sidebar-backdrop" type="button" data-sidebar-backdrop aria-label="Close navigation" hidden></button>
+	<aside class="app-sidebar" id="app-sidebar" aria-label="Department staff sidebar">
+		<div class="sidebar-brand-row">
+			<a class="app-brand" th:href="@{/department/dashboard}" aria-label="CampusCare home">
+				<span class="brand-mark" aria-hidden="true">C</span>
+				<span class="sidebar-label">CampusCare</span>
+			</a>
+			<button class="sidebar-collapse-toggle" type="button" data-sidebar-collapse
+					aria-controls="app-sidebar" aria-expanded="true" aria-label="Collapse sidebar"
+					title="Collapse sidebar">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="m14.5 5-7 7 7 7" stroke="currentColor" stroke-width="1.8"
+						  stroke-linecap="round" stroke-linejoin="round"/>
+				</svg>
+			</button>
+			<button class="sidebar-close-toggle" type="button" data-sidebar-close aria-label="Close navigation">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8"
+						  stroke-linecap="round"/>
+				</svg>
+			</button>
+		</div>
+		<nav class="sidebar-nav" aria-label="Department staff navigation">
+			<a class="sidebar-link" th:href="@{/department/dashboard}" aria-label="Dashboard"
+			   th:classappend="${requestPath == '/department/dashboard'} ? ' is-active' : ''"
+			   th:attr="aria-current=${requestPath == '/department/dashboard' ? 'page' : null}">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="m3.5 10 8.5-7 8.5 7v10.5h-6v-6h-5v6h-6V10Z"
+						  stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+				</svg>
+				<span class="sidebar-label">Dashboard</span>
+			</a>
+			<a class="sidebar-link" th:href="@{/profile}" aria-label="My profile"
+			   th:classappend="${requestPath == '/profile'} ? ' is-active' : ''"
+			   th:attr="aria-current=${requestPath == '/profile' ? 'page' : null}">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7"/>
+					<path d="M4.5 20c.7-3.7 3.2-5.5 7.5-5.5s6.8 1.8 7.5 5.5"
+						  stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+				</svg>
+				<span class="sidebar-label">My profile</span>
+			</a>
+		</nav>
+		<div class="sidebar-footer">
+			<div class="sidebar-profile" th:if="${sidebarProfile != null}">
+				<span class="sidebar-avatar" role="img"
+					  th:attr="aria-label=|${sidebarProfile.displayName}, ${sidebarProfile.roleLabel}|"
+					  th:text="${sidebarProfile.initials}">CC</span>
+				<div class="sidebar-profile-copy">
+					<strong class="sidebar-label" th:text="${sidebarProfile.displayName}">Account name</strong>
+					<span class="sidebar-label" th:text="${sidebarProfile.roleLabel}">Department staff</span>
+					<a class="sidebar-label" th:href="@{/profile}" aria-label="View profile">View profile</a>
+				</div>
+			</div>
+			<div class="sidebar-utility-row">
+				<button th:replace="~{fragments :: themeToggle}"></button>
+				<form th:action="@{/logout}" method="post">
+					<button class="sidebar-logout" type="submit" aria-label="Sign out">
+						<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+							<path d="M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10M14 16l4-4-4-4m4 4H9"
+								  stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+								  stroke-linejoin="round"/>
+						</svg>
+						<span class="sidebar-label">Logout</span>
+					</button>
+				</form>
+			</div>
+		</div>
+	</aside>
+	<script th:src="@{/js/sidebar.js}" defer></script>
+</div>
+</body>
+</html>

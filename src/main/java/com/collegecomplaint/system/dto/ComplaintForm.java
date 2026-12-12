@@ -1,5 +1,7 @@
 package com.collegecomplaint.system.dto;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import com.collegecomplaint.system.entity.ComplaintCategory;
 
 import jakarta.validation.constraints.NotBlank;
@@ -18,6 +20,12 @@ public class ComplaintForm {
 
 	@NotNull(message = "Select a complaint category.")
 	private ComplaintCategory category;
+
+	private Long duplicateCandidateId;
+
+	private MultipartFile image;
+
+	private String stagedImageToken;
 
 	public String getTitle() {
 		return title;
@@ -41,5 +49,29 @@ public class ComplaintForm {
 
 	public void setCategory(ComplaintCategory category) {
 		this.category = category;
+	}
+
+	public Long getDuplicateCandidateId() {
+		return duplicateCandidateId;
+	}
+
+	public void setDuplicateCandidateId(Long duplicateCandidateId) {
+		this.duplicateCandidateId = duplicateCandidateId;
+	}
+
+	public MultipartFile getImage() {
+		return image;
+	}
+
+	public void setImage(MultipartFile image) {
+		this.image = image;
+	}
+
+	public String getStagedImageToken() {
+		return stagedImageToken;
+	}
+
+	public void setStagedImageToken(String stagedImageToken) {
+		this.stagedImageToken = stagedImageToken;
 	}
 }

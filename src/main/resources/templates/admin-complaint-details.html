@@ -4,20 +4,27 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Review complaint | College Support</title>
+	<script th:src="@{/js/theme-toggle.js}"></script>
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 	<link th:href="@{/css/app.css}" rel="stylesheet">
 </head>
-<body>
-<nav class="navbar bg-white border-bottom">
-	<div class="container">
-		<a class="navbar-brand fw-semibold" th:href="@{/admin/dashboard}">College Support</a>
-		<form th:action="@{/logout}" method="post">
-			<button class="btn btn-outline-secondary btn-sm" type="submit">Sign out</button>
-		</form>
-	</div>
-</nav>
+<body class="app-page">
+<div th:replace="~{fragments :: adminNavigation}"></div>
 <main class="container page-container">
 	<a class="text-decoration-none" th:href="@{/admin/complaints}">&larr; Back to all complaints</a>
+	<section class="page-hero admin-hero">
+		<div class="hero-copy">
+			<p class="hero-eyebrow"><span class="hero-eyebrow-dot"></span>
+				CASE REVIEW <span th:text="|#${complaint.id}|"></span>
+			</p>
+			<h1 th:text="${complaint.title}">Complaint title</h1>
+			<p>Review the report, track student feedback, and coordinate the next action.</p>
+		</div>
+		<span class="hero-status status-badge"
+			  th:classappend="${'status-' + #strings.toLowerCase(complaint.status.name())}"
+			  th:text="${complaint.status}">Status</span>
+		<div class="hero-decoration" aria-hidden="true"></div>
+	</section>
 	<div class="alert alert-success mt-3" role="status" th:if="${statusMessage}"
 		 th:text="${statusMessage}"></div>
 	<div class="alert alert-success mt-3" role="status" th:if="${suggestionMessage}"
@@ -26,13 +33,7 @@
 		<div class="col-lg-7">
 			<section class="card border-0 shadow-sm">
 				<div class="card-body p-4">
-					<div class="d-flex flex-wrap justify-content-between gap-3">
-						<div>
-							<p class="eyebrow" th:text="|COMPLAINT #${complaint.id}|">COMPLAINT</p>
-							<h1 class="h2" th:text="${complaint.title}">Complaint title</h1>
-						</div>
-						<span class="badge text-bg-secondary align-self-start" th:text="${complaint.status}"></span>
-					</div>
+					<h2 class="h5 mb-4">Complaint summary</h2>
 					<dl class="row mt-4 mb-0">
 						<dt class="col-sm-4">Category</dt>
 						<dd class="col-sm-8" th:text="${complaint.finalCategory}"></dd>
@@ -42,6 +43,20 @@
 						<dd class="col-sm-8 text-break" style="white-space: pre-wrap"
 							th:text="${complaint.description}"></dd>
 					</dl>
+					<div class="alert alert-warning mt-4 mb-0" role="status" th:if="${complaint.duplicateOf != null}">
+						Possible duplicate of complaint
+						<a th:href="@{/admin/complaints/{id}(id=${complaint.duplicateOf.id})}"
+						   th:text="|#${complaint.duplicateOf.id}|"></a>
+						<span th:text="| (status: ${complaint.duplicateOf.status})|"></span>.
+					</div>
+				</div>
+			</section>
+
+			<section class="card border-0 shadow-sm mt-4" th:if="${hasComplaintImage}">
+				<div class="card-body">
+					<h2 class="h5 mb-3">Attached image</h2>
+					<img class="img-fluid rounded" th:src="@{/complaints/{id}/image(id=${complaint.id})}"
+						 alt="Complaint attachment" style="max-width: 100%; height: auto;">
 				</div>
 			</section>
 
@@ -60,11 +75,35 @@
 							<tr th:each="entry : ${history}">
 								<td th:text="${entry.changedAt}"></td>
 								<td th:text="${entry.previousStatus != null ? entry.previousStatus : '—'}"></td>
-								<td th:text="${entry.newStatus}"></td>
+								<td><span class="status-text"
+										  th:classappend="${'status-' + #strings.toLowerCase(entry.newStatus.name())}"
+										  th:text="${entry.newStatus}"></span></td>
 								<td th:text="${entry.remarks != null and !entry.remarks.isBlank() ? entry.remarks : '—'}"></td>
 							</tr>
 							<tr th:if="${#lists.isEmpty(history)}">
 								<td colspan="4" class="text-center text-secondary py-3">No status history is available.</td>
+							</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</section>
+
+			<section class="card border-0 shadow-sm mt-4" th:if="${!#lists.isEmpty(resolutionFeedback)}">
+				<div class="card-body">
+					<h2 class="h5 mb-3">Student resolution responses</h2>
+					<div class="table-responsive">
+						<table class="table align-middle mb-0">
+							<thead><tr>
+								<th scope="col">Resolution date</th>
+								<th scope="col">Student response</th>
+								<th scope="col">Response date</th>
+							</tr></thead>
+							<tbody>
+							<tr th:each="feedback : ${resolutionFeedback}">
+								<td th:text="${feedback.resolutionHistory.changedAt}"></td>
+								<td th:text="${feedback.response != null ? feedback.response : 'Pending'}"></td>
+								<td th:text="${feedback.respondedAt != null ? feedback.respondedAt : '—'}"></td>
 							</tr>
 							</tbody>
 						</table>

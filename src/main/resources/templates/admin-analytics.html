@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Complaint analytics | CampusCare</title>
+	<script th:src="@{/js/theme-toggle.js}"></script>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link th:href="@{/css/app.css}" rel="stylesheet">
+</head>
+<body class="app-page">
+<div th:replace="~{fragments :: adminNavigation}"></div>
+<main class="container page-container analytics-container">
+	<section class="page-hero admin-hero analytics-page-hero">
+		<div class="hero-copy">
+			<p class="hero-eyebrow"><span class="hero-eyebrow-dot"></span> ADMINISTRATION</p>
+			<h1>Complaint Analytics</h1>
+			<p>A clear overview of complaint volume, resolution progress, and department workload across the college.</p>
+		</div>
+		<div class="hero-decoration" aria-hidden="true"></div>
+	</section>
+
+	<section class="card analytics-filter-panel mb-4" aria-labelledby="analytics-filter-heading">
+		<div class="card-body">
+			<div class="analytics-section-heading">
+				<div>
+					<h2 id="analytics-filter-heading">Date range</h2>
+					<p>Filter complaint metrics by submission date.</p>
+				</div>
+				<span class="panel-caption" th:text="${appliedPeriodLabel}">All time</span>
+			</div>
+			<form class="analytics-filter-form" th:action="@{/admin/analytics}" method="get">
+				<div class="analytics-period-field">
+					<label class="form-label" for="period">Reporting period</label>
+					<select class="form-select" id="period" name="period" required>
+						<option th:if="${!validPeriod}" th:value="${selectedPeriod}"
+								th:text="|Unsupported filter: ${selectedPeriod}|" selected></option>
+						<option value="LAST_7_DAYS" th:selected="${selectedPeriod == 'LAST_7_DAYS'}">Last 7 days</option>
+						<option value="LAST_30_DAYS" th:selected="${selectedPeriod == 'LAST_30_DAYS'}">Last 30 days</option>
+						<option value="LAST_3_MONTHS" th:selected="${selectedPeriod == 'LAST_3_MONTHS'}">Last 3 months</option>
+						<option value="LAST_6_MONTHS" th:selected="${selectedPeriod == 'LAST_6_MONTHS'}">Last 6 months</option>
+						<option value="THIS_ACADEMIC_YEAR"
+								th:selected="${selectedPeriod == 'THIS_ACADEMIC_YEAR'}">This academic year</option>
+						<option value="ALL_TIME" th:selected="${selectedPeriod == 'ALL_TIME'}">All time</option>
+						<option value="CUSTOM" th:selected="${selectedPeriod == 'CUSTOM'}">Custom date range</option>
+					</select>
+				</div>
+				<div class="analytics-date-field">
+					<label class="form-label" for="startDate">From</label>
+					<input class="form-control" id="startDate" name="startDate" type="date"
+						   th:value="${startDateInput}" aria-describedby="date-range-help">
+				</div>
+				<div class="analytics-date-field">
+					<label class="form-label" for="endDate">Through</label>
+					<input class="form-control" id="endDate" name="endDate" type="date"
+						   th:value="${endDateInput}" aria-describedby="date-range-help">
+				</div>
+				<div class="analytics-filter-actions">
+					<button class="btn btn-primary" type="submit">Apply filter</button>
+					<a class="btn btn-outline-primary"
+					   th:href="@{/admin/analytics(period=${selectedPeriod},startDate=${startDateInput},endDate=${endDateInput})}">
+						Refresh
+					</a>
+				</div>
+				<p class="form-text analytics-filter-help" id="date-range-help">
+					From and Through are used for Custom date range; both dates are inclusive.
+				</p>
+			</form>
+		</div>
+	</section>
+
+	<div class="alert alert-warning" role="alert" th:if="${filterError}">
+		<p class="mb-1" th:text="${filterError}">The selected date filter is invalid.</p>
+		<p class="mb-0" th:if="${appliedPeriod.name() == 'ALL_TIME'}">
+			Showing All time results until a valid filter is selected.
+		</p>
+	</div>
+	<div class="alert alert-info" role="status" th:if="${analytics.summary.totalComplaints == 0}">
+		No complaint records match this reporting period yet. Analytics will appear here as complaints are recorded.
+	</div>
+
+	<section class="row g-3 analytics-summary-grid mb-4" aria-label="Complaint summary statistics">
+		<div class="col-sm-6 col-xl">
+			<article class="summary-card analytics-summary-card">
+				<div class="summary-card-top">
+					<span class="summary-icon summary-icon-blue" aria-hidden="true">#</span>
+					<span class="summary-card-label">All statuses</span>
+				</div>
+				<p class="summary-label">Total complaints</p>
+				<p class="summary-value" th:text="${analytics.summary.totalComplaints}">—</p>
+			</article>
+		</div>
+		<div class="col-sm-6 col-xl">
+			<article class="summary-card analytics-summary-card">
+				<div class="summary-card-top">
+					<span class="summary-icon summary-icon-green" aria-hidden="true">✓</span>
+					<span class="summary-card-label">Current status</span>
+				</div>
+				<p class="summary-label">Resolved</p>
+				<p class="summary-value" th:text="${analytics.summary.resolvedComplaints}">—</p>
+			</article>
+		</div>
+		<div class="col-sm-6 col-xl">
+			<article class="summary-card analytics-summary-card">
+				<div class="summary-card-top">
+					<span class="summary-icon summary-icon-amber" aria-hidden="true">…</span>
+					<span class="summary-card-label">Open workload</span>
+				</div>
+				<p class="summary-label">Active / pending</p>
+				<p class="summary-value" th:text="${analytics.summary.activePendingComplaints}">—</p>
+			</article>
+		</div>
+		<div class="col-sm-6 col-xl">
+			<article class="summary-card analytics-summary-card">
+				<div class="summary-card-top">
+					<span class="summary-icon summary-icon-violet" aria-hidden="true">!</span>
+					<span class="summary-card-label">Final status</span>
+				</div>
+				<p class="summary-label">Rejected</p>
+				<p class="summary-value" th:text="${analytics.summary.rejectedComplaints}">—</p>
+			</article>
+		</div>
+		<div class="col-sm-6 col-xl">
+			<article class="summary-card analytics-summary-card">
+				<div class="summary-card-top">
+					<span class="summary-icon summary-icon-blue" aria-hidden="true">%</span>
+					<span class="summary-card-label">Current status</span>
+				</div>
+				<p class="summary-label">Resolution rate</p>
+				<p class="summary-value" th:text="|${analytics.summary.resolutionPercentage}%|">—</p>
+			</article>
+		</div>
+	</section>
+
+	<div class="row g-4 analytics-section-grid">
+		<div class="col-lg-6">
+			<section class="card analytics-section" aria-labelledby="category-heading">
+				<div class="card-body">
+					<div class="analytics-section-heading">
+						<div>
+							<h2 id="category-heading">Complaints by category</h2>
+							<p>Distribution by the complaint’s selected category.</p>
+						</div>
+					</div>
+					<div class="analytics-chart-frame" th:if="${analytics.summary.totalComplaints > 0}">
+						<canvas id="category-chart" role="img"
+								aria-label="Doughnut chart showing complaint counts by category"></canvas>
+					</div>
+					<p class="analytics-chart-empty" th:if="${analytics.summary.totalComplaints == 0}">
+						No category distribution is available for this period.
+					</p>
+					<div class="table-responsive">
+						<table class="table analytics-table align-middle mb-0">
+							<thead><tr><th scope="col">Category</th><th scope="col">Complaints</th><th scope="col">Share</th></tr></thead>
+							<tbody>
+							<tr th:each="item : ${analytics.categoryDistribution}">
+								<td th:text="${item.label}"></td>
+								<td th:text="${item.count}"></td>
+								<td th:text="|${item.percentage}%|"></td>
+							</tr>
+							<tr th:if="${#lists.isEmpty(analytics.categoryDistribution)}">
+								<td colspan="3" class="text-center text-secondary py-3">No category data for this period.</td>
+							</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</section>
+		</div>
+		<div class="col-lg-6">
+			<section class="card analytics-section" aria-labelledby="status-heading">
+				<div class="card-body">
+					<div class="analytics-section-heading">
+						<div>
+							<h2 id="status-heading">Current status distribution</h2>
+							<p>Each complaint is counted once by its current status.</p>
+						</div>
+					</div>
+					<div class="analytics-chart-frame" th:if="${analytics.summary.totalComplaints > 0}">
+						<canvas id="status-chart" role="img"
+								aria-label="Bar chart showing complaints by current status"></canvas>
+					</div>
+					<p class="analytics-chart-empty" th:if="${analytics.summary.totalComplaints == 0}">
+						No status distribution is available for this period.
+					</p>
+					<div class="table-responsive">
+						<table class="table analytics-table align-middle mb-0">
+							<thead><tr><th scope="col">Status</th><th scope="col">Complaints</th><th scope="col">Share</th></tr></thead>
+							<tbody>
+							<tr th:each="item : ${analytics.statusDistribution}">
+								<td th:text="${item.status}"></td>
+								<td th:text="${item.count}"></td>
+								<td th:text="|${item.percentage}%|"></td>
+							</tr>
+							<tr th:if="${#lists.isEmpty(analytics.statusDistribution)}">
+								<td colspan="3" class="text-center text-secondary py-3">No status data for this period.</td>
+							</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</section>
+		</div>
+		<div class="col-lg-6">
+			<section class="card analytics-section" aria-labelledby="monthly-heading">
+				<div class="card-body">
+					<div class="analytics-section-heading">
+						<div>
+							<h2 id="monthly-heading">Monthly complaint trends</h2>
+							<p>Submission volume grouped by year and month.</p>
+						</div>
+					</div>
+					<div class="analytics-chart-frame" th:if="${!#lists.isEmpty(analytics.monthlyTrends)}">
+						<canvas id="monthly-chart" role="img"
+								aria-label="Line chart showing monthly complaint submissions by year"></canvas>
+					</div>
+					<p class="analytics-chart-empty" th:if="${#lists.isEmpty(analytics.monthlyTrends)}">
+						No monthly trend data is available for this period.
+					</p>
+					<div class="table-responsive">
+						<table class="table analytics-table align-middle mb-0">
+							<thead><tr><th scope="col">Year</th><th scope="col">Month</th><th scope="col">Complaints</th></tr></thead>
+							<tbody>
+							<tr th:each="item : ${analytics.monthlyTrends}">
+								<td th:text="${item.year}"></td>
+								<td th:text="${item.month}"></td>
+								<td th:text="${item.count}"></td>
+							</tr>
+							<tr th:if="${#lists.isEmpty(analytics.monthlyTrends)}">
+								<td colspan="3" class="text-center text-secondary py-3">No monthly trend data for this period.</td>
+							</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</section>
+		</div>
+		<div class="col-lg-6">
+			<section class="card analytics-section" aria-labelledby="department-heading">
+				<div class="card-body">
+					<div class="analytics-section-heading">
+						<div>
+							<h2 id="department-heading">Department-wise complaints</h2>
+							<p>Unassigned complaints remain visible in the totals.</p>
+						</div>
+					</div>
+					<div class="analytics-chart-frame analytics-department-chart-frame"
+						 th:if="${!#lists.isEmpty(analytics.departmentDistribution)}">
+						<canvas id="department-chart" role="img"
+								aria-label="Horizontal bar chart showing complaint counts by department, including unassigned complaints"></canvas>
+					</div>
+					<p class="analytics-chart-empty" th:if="${#lists.isEmpty(analytics.departmentDistribution)}">
+						No department distribution is available for this period.
+					</p>
+					<div class="table-responsive">
+						<table class="table analytics-table align-middle mb-0">
+							<thead><tr><th scope="col">Department</th><th scope="col">Complaints</th><th scope="col">Share</th></tr></thead>
+							<tbody>
+							<tr th:each="item : ${analytics.departmentDistribution}">
+								<td th:text="${item.departmentName}"></td>
+								<td th:text="${item.count}"></td>
+								<td th:text="|${item.percentage}%|"></td>
+							</tr>
+							<tr th:if="${#lists.isEmpty(analytics.departmentDistribution)}">
+								<td colspan="3" class="text-center text-secondary py-3">No department data for this period.</td>
+							</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</section>
+		</div>
+		<div class="col-12">
+			<section class="card analytics-section" aria-labelledby="feedback-heading">
+				<div class="card-body">
+					<div class="analytics-section-heading">
+						<div>
+							<h2 id="feedback-heading">Resolution feedback</h2>
+							<p>Feedback records are filtered by the complaint’s submission date.</p>
+						</div>
+					</div>
+					<div class="row g-3">
+						<div class="col-md-4">
+							<div class="feedback-stat">
+								<span>Pending confirmations</span>
+								<strong th:text="${analytics.resolutionFeedback.pendingConfirmations}">—</strong>
+							</div>
+						</div>
+						<div class="col-md-4">
+							<div class="feedback-stat">
+								<span>Confirmed</span>
+								<strong th:text="${analytics.resolutionFeedback.confirmedResponses}">—</strong>
+							</div>
+						</div>
+						<div class="col-md-4">
+							<div class="feedback-stat">
+								<span>Reported not resolved</span>
+								<strong th:text="${analytics.resolutionFeedback.notResolvedResponses}">—</strong>
+							</div>
+						</div>
+					</div>
+					<div class="analytics-chart-frame analytics-feedback-chart-frame"
+						 th:if="${analytics.resolutionFeedback.pendingConfirmations + analytics.resolutionFeedback.confirmedResponses + analytics.resolutionFeedback.notResolvedResponses > 0}">
+						<canvas id="feedback-chart" role="img"
+								aria-label="Doughnut chart showing pending, confirmed, and not-resolved feedback separately"></canvas>
+					</div>
+					<p class="analytics-chart-empty"
+					   th:if="${analytics.resolutionFeedback.pendingConfirmations + analytics.resolutionFeedback.confirmedResponses + analytics.resolutionFeedback.notResolvedResponses == 0}">
+						No resolution feedback records are available for this period.
+					</p>
+				</div>
+			</section>
+		</div>
+	</div>
+</main>
+<p id="analytics-chart-fallback" class="analytics-chart-fallback" role="status" hidden>
+	Interactive charts could not be loaded. Use the accessible data tables above to review these results.
+</p>
+<script th:inline="javascript">
+	window.campuscareAnalytics = /*[[${analytics}]]*/ {};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/admin-analytics.js}"></script>
+</body>
+</html>

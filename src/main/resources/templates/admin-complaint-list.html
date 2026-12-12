@@ -4,27 +4,23 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>All complaints | College Support</title>
+	<script th:src="@{/js/theme-toggle.js}"></script>
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 	<link th:href="@{/css/app.css}" rel="stylesheet">
 </head>
-<body>
-<nav class="navbar bg-white border-bottom">
-	<div class="container">
-		<a class="navbar-brand fw-semibold" th:href="@{/admin/dashboard}">College Support</a>
-		<form th:action="@{/logout}" method="post">
-			<button class="btn btn-outline-secondary btn-sm" type="submit">Sign out</button>
-		</form>
-	</div>
-</nav>
+<body class="app-page">
+<div th:replace="~{fragments :: adminNavigation}"></div>
 <main class="container page-container">
 	<a class="text-decoration-none" th:href="@{/admin/dashboard}">&larr; Back to dashboard</a>
-	<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3 mb-4">
-		<div>
-			<p class="eyebrow">ADMINISTRATION</p>
-			<h1 class="h2 mb-0">All complaints</h1>
+	<section class="page-hero admin-hero">
+		<div class="hero-copy">
+			<p class="hero-eyebrow"><span class="hero-eyebrow-dot"></span> ADMINISTRATION</p>
+			<h1>All complaints</h1>
+			<p>Review reports, inspect their status, and open a case to manage the next steps.</p>
 		</div>
-		<span class="text-secondary" th:text="|${#lists.size(complaints)} complaints|"></span>
-	</div>
+		<span class="hero-status" th:text="|${#lists.size(complaints)} total reports|">0 total reports</span>
+		<div class="hero-decoration" aria-hidden="true"></div>
+	</section>
 	<section class="card border-0 shadow-sm">
 		<div class="card-body">
 			<div class="table-responsive">
@@ -43,8 +39,19 @@
 						<td th:text="${complaint.title}"></td>
 						<td th:text="${complaint.finalCategory}"></td>
 						<td th:text="${complaint.createdAt}"></td>
-						<td><span class="badge text-bg-secondary" th:text="${complaint.status}"></span></td>
-						<td><a th:href="@{/admin/complaints/{id}(id=${complaint.id})}">Review</a></td>
+						<td><span class="badge status-badge"
+								  th:classappend="${'status-' + #strings.toLowerCase(complaint.status.name())}"
+								  th:text="${complaint.status}"></span></td>
+						<td>
+							<a class="review-action" th:href="@{/admin/complaints/{id}(id=${complaint.id})}">
+								<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+									<path d="M2.75 12s3.2-6 9.25-6 9.25 6 9.25 6-3.2 6-9.25 6-9.25-6-9.25-6Z"
+										  stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+									<circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.7"/>
+								</svg>
+								<span>Review</span>
+							</a>
+						</td>
 					</tr>
 					<tr th:if="${#lists.isEmpty(complaints)}">
 						<td class="text-center text-secondary py-4" colspan="6">No complaints have been submitted.</td>

@@ -50,6 +50,8 @@ public class AdminComplaintController {
 		ComplaintDetails details = findComplaintDetails(id);
 		model.addAttribute("complaint", details.complaint());
 		model.addAttribute("history", details.history());
+		model.addAttribute("hasComplaintImage", complaintService.hasComplaintImage(id));
+		addResolutionFeedback(model, id);
 		model.addAttribute("statusUpdateForm", createStatusUpdateForm(details.complaint()));
 		addSuggestionReviewData(model, details.complaint());
 		return "admin-complaint-details";
@@ -64,6 +66,8 @@ public class AdminComplaintController {
 			ComplaintDetails details = findComplaintDetails(id);
 			model.addAttribute("complaint", details.complaint());
 			model.addAttribute("history", details.history());
+			model.addAttribute("hasComplaintImage", complaintService.hasComplaintImage(id));
+			addResolutionFeedback(model, id);
 			addSuggestionReviewData(model, details.complaint());
 			return "admin-complaint-details";
 		}
@@ -106,6 +110,8 @@ public class AdminComplaintController {
 		ComplaintDetails details = findComplaintDetails(id);
 		model.addAttribute("complaint", details.complaint());
 		model.addAttribute("history", details.history());
+		model.addAttribute("hasComplaintImage", complaintService.hasComplaintImage(id));
+		addResolutionFeedback(model, id);
 		model.addAttribute("statusUpdateForm", createStatusUpdateForm(details.complaint()));
 		model.addAttribute("suggestionUpdateForm", form);
 		addSuggestionReviewData(model, details.complaint());
@@ -125,6 +131,10 @@ public class AdminComplaintController {
 			}
 			model.addAttribute("suggestionUpdateForm", form);
 		}
+	}
+
+	private void addResolutionFeedback(Model model, Long complaintId) {
+		model.addAttribute("resolutionFeedback", complaintService.findResolutionFeedback(complaintId));
 	}
 
 	private ComplaintStatusUpdateForm createStatusUpdateForm(Complaint complaint) {

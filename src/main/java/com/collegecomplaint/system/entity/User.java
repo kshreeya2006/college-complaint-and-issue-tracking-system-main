@@ -26,12 +26,19 @@ public class User {
 	@Column(nullable = false, unique = true, length = 255)
 	private String email;
 
+	@Column(name = "roll_number", unique = true, length = 50)
+	private String rollNumber;
+
 	@Column(nullable = false)
 	private String password;
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 30)
 	private UserRole role;
+
+	@Enumerated(EnumType.STRING)
+	@Column(name = "academic_year", length = 20)
+	private AcademicYear academicYear;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "department_id")
@@ -61,6 +68,14 @@ public class User {
 		this.email = email;
 	}
 
+	public String getRollNumber() {
+		return rollNumber;
+	}
+
+	public void setRollNumber(String rollNumber) {
+		this.rollNumber = rollNumber;
+	}
+
 	public String getPassword() {
 		return password;
 	}
@@ -75,6 +90,14 @@ public class User {
 
 	public void setRole(UserRole role) {
 		this.role = role;
+	}
+
+	public AcademicYear getAcademicYear() {
+		return academicYear;
+	}
+
+	public void setAcademicYear(AcademicYear academicYear) {
+		this.academicYear = academicYear;
 	}
 
 	public Department getDepartment() {

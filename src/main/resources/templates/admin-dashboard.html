@@ -9,41 +9,33 @@
 	<link th:href="@{/css/app.css}" rel="stylesheet">
 </head>
 <body class="app-page">
-<nav class="app-navbar">
-	<div class="container navbar-inner">
-		<a class="app-brand" th:href="@{/admin/dashboard}">
-			<span class="brand-mark" aria-hidden="true">C</span>
-			<span>CampusCare</span>
-		</a>
-		<div class="navbar-actions">
-			<button class="theme-toggle" data-theme-toggle type="button" aria-label="Switch to dark mode"
-					aria-pressed="false">
-				<svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-					<path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"
-						  stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-				</svg>
-				<svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-					<circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/>
-					<path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
-						  stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-				</svg>
-				<span data-theme-toggle-label>Dark mode</span>
-			</button>
-			<form th:action="@{/logout}" method="post">
-				<button class="app-signout" type="submit">Sign out</button>
-			</form>
-		</div>
-	</div>
-</nav>
-<main class="container page-container dashboard-container">
-	<section class="dashboard-hero admin-hero">
+<div th:replace="~{fragments :: adminNavigation}"></div>
+<main class="container page-container dashboard-container admin-dashboard">
+	<section class="dashboard-hero admin-hero dashboard-welcome">
 		<div class="hero-copy">
-			<p class="hero-eyebrow"><span class="hero-eyebrow-dot"></span> ADMINISTRATION</p>
-			<h1>Complaint overview</h1>
-			<p>Review reported issues and monitor their progress across campus.</p>
+			<p class="hero-eyebrow"><span class="hero-eyebrow-dot"></span> CAMPUSCARE <span aria-hidden="true">/</span> ADMIN CONTROL CENTER</p>
+			<h1>Welcome to your control center</h1>
+			<p>See what needs attention, review campus reports, and keep every issue moving toward a clear outcome.</p>
+			<div class="dashboard-hero-note">
+				<span class="dashboard-hero-note-icon" aria-hidden="true">
+					<svg viewBox="0 0 24 24" fill="none">
+						<path d="M8 5.5h8M8 9.5h8m-8 4h5M6.5 3.75h11A2.25 2.25 0 0 1 19.75 6v14.25H6.5A2.25 2.25 0 0 1 4.25 18V6A2.25 2.25 0 0 1 6.5 3.75Z"
+							  stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+					</svg>
+				</span>
+				<span>
+					<strong>One clear view of campus concerns</strong>
+					<small>Current totals and the complaint queue, together in one place.</small>
+				</span>
+			</div>
 		</div>
-		<a class="dashboard-cta" th:href="@{/admin/complaints}">
-			<span>View all complaints</span>
+		<a class="dashboard-cta admin-dashboard-cta" th:href="@{/admin/complaints}">
+			<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+				<path d="M6.75 4.25h10.5A2.5 2.5 0 0 1 19.75 6.75v13H6.75a2.5 2.5 0 0 1-2.5-2.5v-10.5a2.5 2.5 0 0 1 2.5-2.5Z"
+					  stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+				<path d="M8.5 9h7m-7 4h7m-7 4h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+			</svg>
+			<span>Review complaints</span>
 			<svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
 				<path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" stroke="currentColor"
 					  stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -54,7 +46,7 @@
 
 	<section class="row g-3 summary-grid" aria-label="Complaint summary">
 		<div class="col-sm-6 col-lg-3">
-			<article class="summary-card">
+			<article class="summary-card dashboard-stat-card dashboard-stat-total">
 				<div class="summary-card-top">
 					<span class="summary-icon summary-icon-blue" aria-hidden="true">
 						<svg viewBox="0 0 24 24" fill="none">
@@ -71,7 +63,7 @@
 			</article>
 		</div>
 		<div class="col-sm-6 col-lg-3">
-			<article class="summary-card">
+			<article class="summary-card dashboard-stat-card dashboard-stat-submitted">
 				<div class="summary-card-top">
 					<span class="summary-icon summary-icon-violet" aria-hidden="true">
 						<svg viewBox="0 0 24 24" fill="none">
@@ -88,7 +80,7 @@
 			</article>
 		</div>
 		<div class="col-sm-6 col-lg-3">
-			<article class="summary-card">
+			<article class="summary-card dashboard-stat-card dashboard-stat-progress">
 				<div class="summary-card-top">
 					<span class="summary-icon summary-icon-amber" aria-hidden="true">
 						<svg viewBox="0 0 24 24" fill="none">
@@ -104,7 +96,7 @@
 			</article>
 		</div>
 		<div class="col-sm-6 col-lg-3">
-			<article class="summary-card">
+			<article class="summary-card dashboard-stat-card dashboard-stat-resolved">
 				<div class="summary-card-top">
 					<span class="summary-icon summary-icon-green" aria-hidden="true">
 						<svg viewBox="0 0 24 24" fill="none">
@@ -121,14 +113,15 @@
 		</div>
 	</section>
 
-	<section class="dashboard-panel admin-overview-panel">
+	<section class="dashboard-panel admin-overview-panel admin-action-panel">
 		<div class="panel-heading">
-			<div>
-				<h2>Manage campus complaints</h2>
-				<p>Open the complaint queue to review details, classifier suggestions, and status history.</p>
+			<div class="dashboard-section-copy">
+				<p class="dashboard-section-kicker">YOUR NEXT STEP</p>
+				<h2>Give each report a thoughtful review</h2>
+				<p>Open the queue to read complaint details, check classifier suggestions, and follow the status history.</p>
 			</div>
-			<a class="panel-action" th:href="@{/admin/complaints}">
-				Go to complaint queue
+			<a class="panel-action dashboard-panel-action" th:href="@{/admin/complaints}">
+				<span>Open complaint queue</span>
 				<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
 					<path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" stroke="currentColor"
 						  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>

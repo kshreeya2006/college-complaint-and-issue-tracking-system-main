@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>My profile | CampusCare</title>
+	<script th:src="@{/js/theme-toggle.js}"></script>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link th:href="@{/css/app.css}" rel="stylesheet">
+</head>
+<body class="app-page">
+<th:block th:if="${studentProfile}">
+	<div th:replace="~{fragments :: studentNavigation}"></div>
+</th:block>
+<th:block th:if="${profile.role.name() == 'ADMIN'}">
+	<div th:replace="~{fragments :: adminNavigation}"></div>
+</th:block>
+<th:block th:if="${profile.role.name() == 'DEPARTMENT_STAFF'}">
+	<div th:replace="~{fragments :: departmentNavigation}"></div>
+</th:block>
+<main class="container page-container profile-container">
+	<section class="page-hero admin-hero profile-hero">
+		<div class="hero-copy">
+			<p class="hero-eyebrow"><span class="hero-eyebrow-dot"></span> ACCOUNT SETTINGS</p>
+			<h1>My profile</h1>
+			<p>Keep your CampusCare account information up to date.</p>
+		</div>
+		<div class="hero-decoration" aria-hidden="true"></div>
+	</section>
+
+	<div class="alert alert-success" role="status" th:if="${param.updated}">
+		Your profile was updated.
+	</div>
+	<div class="alert alert-info" role="status" th:if="${studentProfile and !profile.profileComplete}">
+		Complete the required student information below so your account details are up to date.
+	</div>
+
+	<div class="row g-4 profile-layout">
+		<div class="col-lg-4">
+			<section class="card profile-summary-card">
+				<div class="card-body">
+					<span class="profile-page-avatar" aria-hidden="true"
+						  th:text="${sidebarProfile != null ? sidebarProfile.initials : 'CC'}">CC</span>
+					<p class="profile-summary-eyebrow">SIGNED-IN ACCOUNT</p>
+					<h2 th:text="${profile.name}">Account name</h2>
+					<p class="profile-summary-email" th:text="${profile.email}">account@example.edu</p>
+					<span class="profile-role-badge"
+						  th:text="${sidebarProfile != null ? sidebarProfile.roleLabel : profile.role}">Student</span>
+					<div class="profile-summary-detail" th:if="${profile.departmentName != null}">
+						<span>Department</span>
+						<strong th:text="${profile.departmentName}">Department</strong>
+					</div>
+					<div class="profile-summary-detail"
+						 th:if="${studentProfile and profile.academicYear != null}">
+						<span>Academic year</span>
+						<strong th:text="${profile.academicYear.displayName}">First Year</strong>
+					</div>
+				</div>
+			</section>
+		</div>
+
+		<div class="col-lg-8">
+			<section class="card profile-edit-card">
+				<div class="card-body">
+					<div class="profile-section-heading">
+						<div>
+							<h2>Profile information</h2>
+							<p>Changes are saved to your own account only.</p>
+						</div>
+					</div>
+					<form th:action="@{/profile}" th:object="${profileForm}" method="post" novalidate>
+						<div class="mb-3">
+							<label class="form-label" for="name">Full name</label>
+							<input class="form-control" th:field="*{name}" id="name" autocomplete="name"
+								   required maxlength="100"
+								   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+							<div class="invalid-feedback" th:if="${#fields.hasErrors('name')}"
+								 th:errors="*{name}"></div>
+						</div>
+						<div class="mb-3">
+							<label class="form-label" for="email">Email address</label>
+							<input class="form-control" th:field="*{email}" id="email" type="email"
+								   autocomplete="email" required maxlength="255"
+								   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+							<div class="invalid-feedback" th:if="${#fields.hasErrors('email')}"
+								 th:errors="*{email}"></div>
+						</div>
+						<div th:if="${studentProfile}">
+							<hr class="profile-divider">
+							<h3 class="h6 mb-3">Student information</h3>
+							<div class="mb-3">
+								<label class="form-label" for="rollNumber">College roll number</label>
+								<input class="form-control" th:field="*{rollNumber}" id="rollNumber"
+									   autocomplete="off" required maxlength="50"
+									   th:classappend="${#fields.hasErrors('rollNumber')} ? 'is-invalid'">
+								<div class="invalid-feedback" th:if="${#fields.hasErrors('rollNumber')}"
+									 th:errors="*{rollNumber}"></div>
+							</div>
+							<div class="mb-3">
+								<label class="form-label" for="departmentId">Department</label>
+								<select class="form-select" th:field="*{departmentId}" id="departmentId" required
+										th:classappend="${#fields.hasErrors('departmentId')} ? 'is-invalid'">
+									<option value="">Select your department</option>
+									<option th:each="department : ${departments}" th:value="${department.id}"
+											th:text="${department.departmentName}"></option>
+								</select>
+								<div class="invalid-feedback" th:if="${#fields.hasErrors('departmentId')}"
+									 th:errors="*{departmentId}"></div>
+							</div>
+							<div class="mb-4">
+								<label class="form-label" for="academicYear">Academic year</label>
+								<select class="form-select" th:field="*{academicYear}" id="academicYear" required
+										th:classappend="${#fields.hasErrors('academicYear')} ? 'is-invalid'">
+									<option value="">Select your academic year</option>
+									<option th:each="year : ${academicYears}" th:value="${year}"
+											th:text="${year.displayName}"></option>
+								</select>
+								<div class="invalid-feedback" th:if="${#fields.hasErrors('academicYear')}"
+									 th:errors="*{academicYear}"></div>
+							</div>
+						</div>
+						<div th:unless="${studentProfile}" class="profile-readonly-note">
+							Your account role and department assignment are managed by the institution.
+						</div>
+						<button class="btn btn-primary" type="submit">Save profile</button>
+					</form>
+				</div>
+			</section>
+		</div>
+	</div>
+</main>
+</body>
+</html>

@@ -25,6 +25,7 @@ public class DashboardController {
 		model.addAttribute("pendingComplaints", dashboard.pending());
 		model.addAttribute("resolvedComplaints", dashboard.resolved());
 		model.addAttribute("complaints", dashboard.complaints());
+		model.addAttribute("pendingResolutionFeedbackIds", dashboard.pendingResolutionFeedbackIds());
 		return "student-dashboard";
 	}
 

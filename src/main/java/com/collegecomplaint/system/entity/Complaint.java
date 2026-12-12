@@ -62,6 +62,10 @@ public class Complaint {
 	@JoinColumn(name = "submitted_by_id", nullable = false)
 	private User submittedBy;
 
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "duplicate_of_id")
+	private Complaint duplicateOf;
+
 	@Column(nullable = false)
 	private LocalDateTime createdAt;
 
@@ -173,6 +177,14 @@ public class Complaint {
 
 	public void setSubmittedBy(User submittedBy) {
 		this.submittedBy = submittedBy;
+	}
+
+	public Complaint getDuplicateOf() {
+		return duplicateOf;
+	}
+
+	public void setDuplicateOf(Complaint duplicateOf) {
+		this.duplicateOf = duplicateOf;
 	}
 
 	public LocalDateTime getCreatedAt() {

@@ -6,6 +6,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.context.DelegatingSecurityContextRepository;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 
 import com.collegecomplaint.system.security.RoleBasedAuthenticationSuccessHandler;
 
@@ -14,8 +18,10 @@ public class SecurityConfig {
 
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http,
-			RoleBasedAuthenticationSuccessHandler successHandler) throws Exception {
+			RoleBasedAuthenticationSuccessHandler successHandler,
+			SecurityContextRepository securityContextRepository) throws Exception {
 		return http
+				.securityContext(context -> context.securityContextRepository(securityContextRepository))
 				.authorizeHttpRequests(authorize -> authorize
 						.requestMatchers("/login", "/register", "/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
 						.requestMatchers("/student/**").hasRole("STUDENT")
@@ -37,6 +43,13 @@ public class SecurityConfig {
 				.sessionManagement(session -> session
 						.sessionFixation(fixation -> fixation.changeSessionId()))
 				.build();
+	}
+
+	@Bean
+	SecurityContextRepository securityContextRepository() {
+		return new DelegatingSecurityContextRepository(
+				new RequestAttributeSecurityContextRepository(),
+				new HttpSessionSecurityContextRepository());
 	}
 
 	@Bean

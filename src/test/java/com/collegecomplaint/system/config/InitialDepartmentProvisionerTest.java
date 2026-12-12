@@ -2,6 +2,7 @@ package com.collegecomplaint.system.config;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import com.collegecomplaint.system.entity.Department;
+import com.collegecomplaint.system.entity.StudentDepartment;
 import com.collegecomplaint.system.repository.DepartmentRepository;
 
 class InitialDepartmentProvisionerTest {
@@ -35,11 +37,13 @@ class InitialDepartmentProvisionerTest {
 		provisioner.run(null);
 
 		ArgumentCaptor<Department> savedDepartments = ArgumentCaptor.forClass(Department.class);
-		verify(departmentRepository, times(5)).save(savedDepartments.capture());
+		verify(departmentRepository, times(StudentDepartment.values().length + 5))
+				.save(savedDepartments.capture());
 		Set<String> savedNames = savedDepartments.getAllValues().stream()
 				.map(Department::getDepartmentName)
 				.collect(Collectors.toSet());
-		assertEquals(5, savedNames.size());
+		assertEquals(StudentDepartment.values().length + 5, savedNames.size());
+		assertTrue(savedNames.containsAll(StudentDepartment.names()));
 		assertFalse(savedNames.contains("Academic Affairs"));
 	}
 
